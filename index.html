@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Almanca Ogrenme</title>
+    <meta
+      name="description"
+      content="Kelime defteri, quiz, fiiller ve ilerleme takibi olan tek sayfalik Almanca ogrenme web sitesi."
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="top">
+        <div class="hero">
+          <div class="kicker"><span class="pill"></span>Almanca ogrenme paneli (tek dosya)</div>
+          <h1>Kelime defteri, quiz, fiiller, ilerleme</h1>
+          <p class="sub">
+            Her sey tarayicida saklanir (localStorage). Kelime ekle, test ol, istatistik gor, JSON ile
+            yedekle. Istersen bunu daha sonra cok sayfali siteye de tasiriz.
+          </p>
+        </div>
+        <div class="nav" role="tablist" aria-label="Sayfalar">
+          <button class="tab" role="tab" aria-selected="true" aria-controls="p-vocab" id="t-vocab">
+            Kelimeler <span class="badge" id="b-count">0</span>
+          </button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="p-cards" id="t-cards">
+            Kartlar
+          </button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="p-ex" id="t-ex">
+            Cumle
+          </button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="p-quiz" id="t-quiz">
+            Quiz
+          </button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="p-story" id="t-story">
+            Hikaye
+          </button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="p-alpha" id="t-alpha">
+            Alfabe
+          </button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="p-diary" id="t-diary">
+            Gunluk
+          </button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="p-verbs" id="t-verbs">
+            Fiiller
+          </button>
+          <button
+            class="tab"
+            role="tab"
+            aria-selected="false"
+            aria-controls="p-data"
+            id="t-data"
+          >
+            Yedek / Iceri Al
+          </button>
+          <button
+            class="tab"
+            role="tab"
+            aria-selected="false"
+            aria-controls="p-profile"
+            id="t-profile"
+          >
+            Profil
+          </button>
+        </div>
+      </div>
+
+      <div class="main two" id="p-vocab" role="tabpanel" aria-labelledby="t-vocab">
+        <section class="card">
+          <div class="hd">
+            <strong>Kelime Ekle / Duzenle</strong>
+            <span>ipucu: etiketleri virgul ile yaz</span>
+          </div>
+          <div class="bd">
+            <form class="grid" id="vForm">
+              <div class="row three">
+                <label>
+                  Artikel
+                  <select id="f-article">
+                    <option value="">(bos)</option>
+                    <option value="der">der</option>
+                    <option value="die">die</option>
+                    <option value="das">das</option>
+                  </select>
+                </label>
+                <label>
+                  Deutsch
+                  <input id="f-de" placeholder="z.B. Termin" autocomplete="off" required />
+                </label>
+                <label>
+                  Plural (opsiyonel)
+                  <input id="f-plural" placeholder="z.B. Termine" autocomplete="off" />
+                </label>
+              </div>
+              <div class="row two">
+                <label>
+                  Turkce
+                  <input id="f-tr" placeholder="z.B. randevu / gorusme" autocomplete="off" required />
+                </label>
+                <label>
+                  Etiketler
+                  <input id="f-tags" placeholder="A1, is, okul" autocomplete="off" />
+                </label>
+              </div>
+              <div class="row two">
+                <label>
+                  Resim URL (opsiyonel)
+                  <input id="f-img" placeholder="https://..." autocomplete="off" />
+                </label>
+                <label>
+                  Seviye (opsiyonel)
+                  <select id="f-level">
+                    <option value="">(bos)</option>
+                    <option value="A1">A1</option>
+                    <option value="A2">A2</option>
+                    <option value="B1">B1</option>
+                    <option value="B2">B2</option>
+                  </select>
+                </label>
+              </div>
+              <label>
+                Ornek cumle (Deutsch)
+                <textarea id="f-ex" placeholder="z.B. Ich habe morgen einen Termin."></textarea>
+              </label>
+              <label>
+                Not (opsiyonel)
+                <textarea id="f-notes" placeholder="z.B. Termin = afspraak gibi dusun..."></textarea>
+              </label>
+
+              <div class="btns">
+                <button id="btnSave" type="submit">Kaydet</button>
+                <button id="btnNew" class="secondary" type="button">Yeni Kayit</button>
+                <button id="btnSeed" class="secondary" type="button">Ornek Kelimeler</button>
+              </div>
+              <div class="toast" id="vToast" aria-live="polite">Hazir.</div>
+            </form>
+          </div>
+        </section>
+
+        <aside class="card">
+          <div class="hd">
+            <strong>Liste</strong>
+            <span>arama + siralama</span>
+          </div>
+          <div class="bd">
+            <div class="grid">
+              <div class="row two">
+                <label>
+                  Ara
+                  <input id="q" placeholder="Deutsch, Turkce veya etiket" autocomplete="off" />
+                </label>
+                <label>
+                  Sirala
+                  <select id="sort">
+                    <option value="new">En yeni</option>
+                    <option value="old">En eski</option>
+                    <option value="de">Deutsch (A-Z)</option>
+                    <option value="score">Zor olanlar</option>
+                  </select>
+                </label>
+              </div>
+              <div class="note" id="stats"></div>
+              <div class="list" id="list"></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="main two hide" id="p-cards" role="tabpanel" aria-labelledby="t-cards">
+        <section class="card">
+          <div class="hd">
+            <strong>Kelime Kartlari</strong>
+            <span>cevir, dinle, biliyorum/bilmiyorum</span>
+          </div>
+          <div class="bd">
+            <div class="grid">
+              <div class="row two">
+                <label>
+                  Tema (etiket)
+                  <select id="cardTheme"></select>
+                </label>
+                <label>
+                  Kart modu
+                  <select id="cardMode">
+                    <option value="de-front">On: Deutsch</option>
+                    <option value="tr-front">On: Turkce</option>
+                  </select>
+                </label>
+              </div>
+              <div class="flash">
+                <div id="cardFlip" class="flashCard" role="button" tabindex="0" aria-label="Karti cevir">
+                  <div class="flashInner" id="flashInner">
+                    <div class="flashFace flashFront">
+                      <div class="flashTop">
+                        <div class="flashTitle" id="cardFrontTitle">-</div>
+                        <div class="flashBtns">
+                          <button id="cardSpeak" class="secondary" type="button">Dinle</button>
+                        </div>
+                      </div>
+                      <div class="flashBody">
+                        <div class="flashSmall" id="cardFrontMeta"></div>
+                        <div class="flashExample" id="cardFrontExample"></div>
+                      </div>
+                    </div>
+                    <div class="flashFace flashBack">
+                      <div class="flashTop">
+                        <div class="flashTitle" id="cardBackTitle">-</div>
+                        <div class="flashBtns">
+                          <button id="cardSpeakBack" class="secondary" type="button">Dinle</button>
+                        </div>
+                      </div>
+                      <div class="flashBody">
+                        <div class="flashSmall" id="cardBackMeta"></div>
+                        <div class="flashExample" id="cardBackExample"></div>
+                        <div class="flashImgWrap hide" id="cardImgWrap">
+                          <img id="cardImg" alt="Kelime resmi" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="btns">
+                <button id="cardKnow" type="button">Biliyorum</button>
+                <button id="cardDont" class="secondary" type="button">Bilmiyorum</button>
+                <button id="cardNext" class="secondary" type="button">Sonraki</button>
+              </div>
+              <div class="toast" id="cardToast" aria-live="polite">Hazir.</div>
+              <div class="row two">
+                <div class="toast">
+                  <div class="note">Kendi sesin</div>
+                  <div class="btns">
+                    <button id="recStart" class="secondary" type="button">Kaydet</button>
+                    <button id="recStop" class="secondary" type="button" disabled>Dur</button>
+                  </div>
+                  <audio id="recAudio" controls class="hide"></audio>
+                  <div class="note">Not: Otomatik karsilastirma yok; sadece kaydedip dinlersin.</div>
+                </div>
+                <div class="toast">
+                  <div class="note">
+                    Kartlar SRS gibi calisir: bildikce aralik artar, bilemedikce daha sik gelir.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="card">
+          <div class="hd">
+            <strong>Kategoriler</strong>
+            <span>tema tabanli ogrenme</span>
+          </div>
+          <div class="bd">
+            <div class="grid">
+              <div class="note">
+                Etiketleri kelime eklerken yazarsan (ornek: seyahat, yemek, okul) burada filtreleyip
+                sadece o temadan calisabilirsin.
+              </div>
+              <div class="toast" id="cardStats"></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="main two hide" id="p-ex" role="tabpanel" aria-labelledby="t-ex">
+        <section class="card">
+          <div class="hd">
+            <strong>Basit Cumle Alistirmalari</strong>
+            <span>A1/A2/B1</span>
+          </div>
+          <div class="bd">
+            <div class="grid">
+              <div class="row two">
+                <label>
+                  Seviye
+                  <select id="exLevel">
+                    <option value="A1">A1</option>
+                    <option value="A2">A2</option>
+                    <option value="B1">B1</option>
+                  </select>
+                </label>
+                <label>
+                  Tema (opsiyonel)
+                  <select id="exTheme"></select>
+                </label>
+              </div>
+              <div class="toast">
+                <div class="q" id="exSentence">Hazir.</div>
+                <div class="note" id="exHint"></div>
+                <div class="btns">
+                  <button id="exSpeak" class="secondary" type="button">Dinle</button>
+                  <button id="exNew" class="secondary" type="button">Yeni Cumle</button>
+                </div>
+              </div>
+              <div class="row two">
+                <label>
+                  Cevap
+                  <input id="exAnswer" placeholder="bosluga gelecek kelime" autocomplete="off" />
+                </label>
+                <div class="btns">
+                  <button id="exCheck" type="button">Kontrol Et</button>
+                  <button id="exShow" class="secondary" type="button">Goster</button>
+                </div>
+              </div>
+              <div class="toast" id="exToast" aria-live="polite">Hazir.</div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="card">
+          <div class="hd">
+            <strong>Mini Oyun</strong>
+            <span>eslestirme</span>
+          </div>
+          <div class="bd">
+            <div class="grid">
+              <div class="note">Kelimelerinden rastgele 6 tanesini eslestir.</div>
+              <div class="btns">
+                <button id="matchStart" class="secondary" type="button">Baslat</button>
+              </div>
+              <div class="match" id="matchBoard"></div>
+              <div class="toast" id="matchToast" aria-live="polite">Hazir.</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="main two hide" id="p-quiz" role="tabpanel" aria-labelledby="t-quiz">
+        <section class="card">
+          <div class="hd">
+            <strong>Quiz</strong>
+            <span>kisa pratik</span>
+          </div>
+          <div class="bd">
+            <div class="grid">
+              <div class="row two">
+                <label>
+                  Yonu
+                  <select id="quizDir">
+                    <option value="de-tr">Deutsch -> Turkce</option>
+                    <option value="tr-de">Turkce -> Deutsch</option>
+                  </select>
+                </label>
+                <label>
+                  Mod
+                  <select id="quizMode">
+                    <option value="mc">Coktan secmeli</option>
+                    <option value="type">Yazarak</option>
+                  </select>
+                </label>
+              </div>
+              <div class="row two">
+                <label class="check">
+                  <input id="autoFill" type="checkbox" checked />
+                  Quiz icin otomatik ornek kelime ekle
+                </label>
+                <div class="btns">
+                  <button id="btnAutoFill" class="secondary" type="button">Simdi Doldur</button>
+                </div>
+              </div>
+              <div class="row two">
+                <label>
+                  Plan
+                  <select id="quizPlan">
+                    <option value="free">Serbest</option>
+                    <option value="daily">Gunluk</option>
+                    <option value="weekly">Haftalik</option>
+                  </select>
+                </label>
+                <label>
+                  Soru sayisi (gunluk/haftalik)
+                  <input id="quizPlanCount" type="number" min="5" max="30" step="1" value="10" />
+                </label>
+              </div>
+              <div class="btns">
+                <button id="btnStart" type="button">Baslat</button>
+                <button id="btnNext" class="secondary" type="button" disabled>Sonraki</button>
+                <button id="btnStop" class="secondary" type="button" disabled>Bitir</button>
+              </div>
+              <div class="toast" id="quizToast" aria-live="polite">
+                Kelimelerden rastgele soru getirir. En az 4 kelime olursa coktan secmeli daha iyi
+                calisir.
+              </div>
+              <div class="qa hide" id="qa">
+                <div class="q" id="question"></div>
+                <div id="mc" class="opts hide"></div>
+                <div id="typing" class="grid hide">
+                  <label>
+                    Cevap
+                    <input id="answer" placeholder="cevabi yaz ve Enter" autocomplete="off" />
+                  </label>
+                  <div class="btns">
+                    <button id="btnCheck" type="button">Kontrol Et</button>
+                    <button id="btnReveal" class="secondary" type="button">Goster</button>
+                  </div>
+                </div>
+                <div class="toast" id="feedback" aria-live="polite"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="card">
+          <div class="hd">
+            <strong>Ilerleme</strong>
+            <span>bu oturum</span>
+          </div>
+          <div class="bd">
+            <div class="grid">
+              <div class="toast" id="session">Heniz quiz baslamadi.</div>
+              <div class="note">
+                Istersen zorlugu su sekilde ayarlayabiliriz: yanlis yaptiklarini daha sik sormak,
+                tekrar araliklari eklemek (SRS).
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="main two hide" id="p-story" role="tabpanel" aria-labelledby="t-story">
+        <section class="card">
+          <div class="hd">
+            <strong>Etkilesimli Hikayeler</strong>
+            <span>secim yap, devam et</span>
+          </div>
+          <div class="bd">
+            <div class="grid">
+              <div class="toast">
+                <div class="q" id="storyText">Hazir.</div>
+                <div class="btns">
+                  <button id="storySpeak" class="secondary" type="button">Dinle</button>
+                  <button id="storyRestart" class="secondary" type="button">Basa Don</button>
+                </div>
+              </div>
+              <div class="opts" id="storyChoices"></div>
+              <div class="toast" id="storyToast" aria-live="polite">Hazir.</div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="card">
+          <div class="hd">
+            <strong>Ipucu</strong>
+            <span>kelime avcisi</span>
+          </div>
+          <div class="bd">
+            <div class="note">
+              Hikayelerde gecen kelimeleri kelime defterine ekleyebiliriz. Istersen her secimde yeni
+              kelimeleri otomatik oneri olarak gostereyim.
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="main hide" id="p-alpha" role="tabpanel" aria-labelledby="t-alpha">
+        <section class="card">
+          <div class="hd">
+            <strong>Alfabe ve Telaffuz</strong>
+            <span>tikla, dinle</span>
+          </div>
+          <div class="bd">
+            <div class="grid">
+              <div class="note">
+                Harfe tiklayinca Almanca telaffuzunu okur. Umlaute: a-umlaut (ae), o-umlaut (oe),
+                u-umlaut (ue), eszett (ss).
+              </div>
+              <div class="alpha" id="alphaGrid"></div>
+              <div class="toast" id="alphaToast" aria-live="polite">Hazir.</div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="main two hide" id="p-diary" role="tabpanel" aria-labelledby="t-diary">
+        <section class="card">
+          <div class="hd">
+            <strong>Almanca Gunluk</strong>
+            <span>kisa cumleler</span>
+          </div>
+          <div class="bd">
+            <div class="grid">
+              <div class="row two">
+                <label>
+                  Tarih
+                  <input id="dDate" type="date" />
+                </label>
+                <div class="btns">
+                  <button id="dSave" type="button">Kaydet</button>
+                  <button id="dNew" class="secondary" type="button">Yeni</button>
+                </div>
+              </div>
+              <label>
+                Metin (Deutsch)
+                <textarea id="dText" placeholder="Bugun... Ich gehe..."></textarea>
+              </label>
+              <div class="btns">
+                <button id="dSpeak" class="secondary" type="button">Dinle</button>
+                <button id="dCheck" class="secondary" type="button">Kontrol (basit)</button>
+              </div>
+              <div class="toast" id="dToast" aria-live="polite">Hazir.</div>
+              <div class="toast hide" id="dFixes"></div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="card">
+          <div class="hd">
+            <strong>Kayitlar</strong>
+            <span>son 20</span>
+          </div>
+          <div class="bd">
+            <div class="grid">
+              <div class="list" id="dList"></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="main hide" id="p-verbs" role="tabpanel" aria-labelledby="t-verbs">
+        <section class="card">
+          <div class="hd">
+            <strong>Fiiller (Prasens)</strong>
+            <span>arama</span>
+          </div>
+          <div class="bd">
+            <div class="grid">
+              <div class="row two">
+                <label>
+                  Ara
+                  <input id="vSearch" placeholder="z.B. gehen, haben" autocomplete="off" />
+                </label>
+                <label>
+                  Not
+                  <input
+                    id="vNote"
+                    placeholder="Bu tablo sabit; istersen genisletiriz."
+                    autocomplete="off"
+                    disabled
+                  />
+                </label>
+              </div>
+              <table aria-label="Almanca fiil cekimleri">
+                <thead>
+                  <tr>
+                    <th>Infinitiv</th>
+                    <th>ich</th>
+                    <th>du</th>
+                    <th>er/sie/es</th>
+                    <th>wir</th>
+                    <th>ihr</th>
+                    <th>sie/Sie</th>
+                  </tr>
+                </thead>
+                <tbody id="verbTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="main two hide" id="p-data" role="tabpanel" aria-labelledby="t-data">
+        <section class="card">
+          <div class="hd">
+            <strong>Yedek (Export)</strong>
+            <span>JSON</span>
+          </div>
+          <div class="bd">
+            <div class="grid">
+              <div class="note">
+                Buradaki JSON verisini kopyalayip saklayabilirsin. Sonra sag taraftan geri
+                yuklersin.
+              </div>
+              <div class="btns">
+                <button id="btnExport" type="button">JSON Olustur</button>
+                <button id="btnReset" class="danger" type="button">Tum Veriyi Sifirla</button>
+              </div>
+              <textarea id="exportBox" placeholder="Export JSON burada cikacak..." spellcheck="false"></textarea>
+            </div>
+          </div>
+        </section>
+
+        <aside class="card">
+          <div class="hd">
+            <strong>Iceri Al (Import)</strong>
+            <span>JSON</span>
+          </div>
+          <div class="bd">
+            <div class="grid">
+              <div class="note">
+                JSON’u yapistir, sonra "Iceri Al" de. Var olan kelimelerle birlestirir (id’ye gore).
+              </div>
+              <div class="btns">
+                <button id="btnImport" type="button">Iceri Al</button>
+                <button id="btnCopy" class="secondary" type="button">Export’u Kopyala</button>
+              </div>
+              <textarea id="importBox" placeholder="Import JSON buraya..." spellcheck="false"></textarea>
+              <div class="toast" id="dataToast" aria-live="polite">Hazir.</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="main two hide" id="p-profile" role="tabpanel" aria-labelledby="t-profile">
+        <section class="card">
+          <div class="hd">
+            <strong>Profil</strong>
+            <span>puan, seviye, rozet</span>
+          </div>
+          <div class="bd">
+            <div class="grid">
+              <div class="row three">
+                <div class="toast">
+                  <div class="note">Puan</div>
+                  <div class="big" id="pPoints">0</div>
+                </div>
+                <div class="toast">
+                  <div class="note">Seviye</div>
+                  <div class="big" id="pLevel">1</div>
+                </div>
+                <div class="toast">
+                  <div class="note">Streak</div>
+                  <div class="big" id="pStreak">0</div>
+                </div>
+              </div>
+              <div class="toast">
+                <div class="note">Rozetler</div>
+                <div class="badges" id="pBadges"></div>
+              </div>
+              <div class="toast">
+                <div class="note">Toplamlar</div>
+                <div class="note" id="pTotals"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="card">
+          <div class="hd">
+            <strong>Ayarlar</strong>
+            <span>telaffuz</span>
+          </div>
+          <div class="bd">
+            <div class="grid">
+              <div class="row two">
+                <label>
+                  TTS hiz (0.7-1.2)
+                  <input id="sRate" type="number" step="0.1" min="0.7" max="1.2" />
+                </label>
+                <label>
+                  Ses (dil)
+                  <select id="sLang">
+                    <option value="de-DE">de-DE</option>
+                    <option value="de-AT">de-AT</option>
+                    <option value="de-CH">de-CH</option>
+                  </select>
+                </label>
+              </div>
+              <div class="row two">
+                <label>
+                  Tema (etiket filtresi)
+                  <select id="sTheme"></select>
+                </label>
+                <div class="btns">
+                  <button id="sSave" type="button">Kaydet</button>
+                </div>
+              </div>
+              <div class="toast" id="sToast" aria-live="polite">Hazir.</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <footer>
+        Kisa yol: `Alt+1` Kelimeler, `Alt+2` Kartlar, `Alt+3` Cumle, `Alt+4` Quiz, `Alt+5` Hikaye,
+        `Alt+6` Alfabe, `Alt+7` Gunluk, `Alt+8` Fiiller, `Alt+9` Yedek, `Alt+0` Profil.
+      </footer>
+    </div>
+
+    <script src="script.js" defer></script>
+  </body>
+</html>
